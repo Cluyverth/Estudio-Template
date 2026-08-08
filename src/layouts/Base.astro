@@ -1,0 +1,201 @@
+---
+import "../styles/global.css";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/inter";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import FloatingWhatsApp from "../components/FloatingWhatsApp.astro";
+import BackToTop from "../components/BackToTop.astro";
+import { site } from "../config/site";
+import { getCollection } from "astro:content";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.name, description = site.description } = Astro.props;
+
+const reviews = (await getCollection("reviews")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const avg = reviews.reduce((sum, r) => sum + r.data.stars, 0) / reviews.length;
+
+const pageTitle = title === site.name ? site.name : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).toString();
+
+const phoneSchema = `+${site.phone.slice(0, 2)} ${site.phone.slice(2, 4)} ${site.phone.slice(4, 9)}-${site.phone.slice(9)}`;
+
+/** Dados estruturados: profissional/negócio com avaliações (rich results no Google) */
+const ldBusiness = {
+  "@context": "https://schema.org",
+  "@type": site.businessType,
+  "@id": `${site.url}/#business`,
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  telephone: phoneSchema,
+  email: site.email,
+  image: `${site.url}/favicon.svg`,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.state,
+    postalCode: site.address.zip,
+    addressCountry: "BR",
+  },
+  openingHours: "Mo-Fr 09:00-18:00, Sa 09:00-13:00",
+  ...(site.instagram ? { sameAs: [site.instagram] } : {}),
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: avg.toFixed(1),
+    reviewCount: reviews.length,
+  },
+  review: reviews.slice(0, 3).map((r) => ({
+    "@type": "Review",
+    author: { "@type": "Person", name: r.data.name },
+    datePublished: r.data.date.toISOString().slice(0, 10),
+    reviewBody: r.body?.trim(),
+    reviewRating: {
+      "@type": "Rating",
+      ratingValue: r.data.stars,
+      bestRating: 5,
+    },
+  })),
+};
+
+/** Dados estruturados: perguntas frequentes */
+const ldFaq = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: site.faq.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content={site.colors.deep} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="pt_BR" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Dados estruturados -->
+    <script type="application/ld+json" set:html={JSON.stringify(ldBusiness)} />
+    <script type="application/ld+json" set:html={JSON.stringify(ldFaq)} />
+  </head>
+  <body
+    style={`--brand: ${site.colors.accent}; --brand-hover: ${site.colors.accentHover}; --brand-deep: ${site.colors.deep};`}
+    class="flex min-h-screen flex-col bg-ink font-sans text-cream antialiased"
+  >
+    <Navbar />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingWhatsApp />
+    <BackToTop />
+
+    <script>
+      // ------------------------------------------------------------
+      // Motor de animações: reveal ao rolar, contadores, parallax e
+      // navbar. Tudo em vanilla JS, transform/opacity apenas, e 100%
+      // desligado quando o usuário prefere menos movimento.
+      // ------------------------------------------------------------
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Navbar: transparente -> sólida com blur depois de rolar
+      const header = document.querySelector<HTMLElement>("header[data-nav]");
+      if (header) {
+        const onNavScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 32);
+        onNavScroll();
+        window.addEventListener("scroll", onNavScroll, { passive: true });
+      }
+
+      if (!reduce) {
+        // Reveal ao rolar (uma vez por elemento)
+        const revealEls = document.querySelectorAll("[data-reveal]");
+        if (revealEls.length) {
+          if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver(
+              (entries) => {
+                for (const entry of entries) {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    io.unobserve(entry.target);
+                  }
+                }
+              },
+              { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+            );
+            revealEls.forEach((el) => io.observe(el));
+          } else {
+            revealEls.forEach((el) => el.classList.add("is-visible"));
+          }
+        }
+
+        // Contadores da seção "Sobre" (data-counter="valor alvo")
+        const counters = document.querySelectorAll<HTMLElement>("[data-counter]");
+        if (counters.length && "IntersectionObserver" in window) {
+          const cio = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const el = entry.target;
+                const target = Number(el.dataset.counter || "0");
+                const duration = 1400;
+                const start = performance.now();
+                const tick = (now: number) => {
+                  const p = Math.min((now - start) / duration, 1);
+                  const eased = 1 - Math.pow(1 - p, 3);
+                  el.textContent = Math.round(target * eased).toLocaleString("pt-BR");
+                  if (p < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+                cio.unobserve(el);
+              }
+            },
+            { threshold: 0.6 },
+          );
+          counters.forEach((el) => cio.observe(el));
+        }
+
+        // Parallax sutil do hero (só transform, throttled por rAF)
+        const parallax = document.querySelector<HTMLElement>("[data-parallax]");
+        if (parallax) {
+          let raf = 0;
+          const onParallaxScroll = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              const shift = Math.min(window.scrollY * 0.2, window.innerHeight * 0.3);
+              parallax.style.transform = `translate3d(0, ${shift}px, 0)`;
+            });
+          };
+          window.addEventListener("scroll", onParallaxScroll, { passive: true });
+        }
+      }
+    </script>
+  </body>
+</html>

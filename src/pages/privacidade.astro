@@ -1,0 +1,122 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
+---
+
+<Base
+  title="Política de Privacidade"
+  description="Como o Estúdio trata seus dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (LGPD)."
+>
+  <section class="bg-ink py-20 sm:py-28">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <header class="text-center" data-reveal>
+        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-brand-hover">LGPD</p>
+        <h1 class="mt-4 font-display text-4xl font-medium leading-tight text-cream sm:text-5xl">
+          Política de Privacidade
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          Última atualização: {new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
+        </p>
+      </header>
+
+      <div class="mt-12 space-y-10 text-base leading-relaxed text-muted" data-reveal>
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">1. Quem somos</h2>
+          <p class="mt-3">
+            Este site pertence ao {site.name} ({site.address.city}/{site.address.state}).
+            Esta política explica como tratamos os dados pessoais de quem visita o site ou
+            contrata nossos serviços, em conformidade com a Lei Geral de Proteção de Dados
+            (LGPD, Lei nº 13.709/2018).
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">2. Dados que coletamos</h2>
+          <p class="mt-3">
+            Este site é 100% estático: <strong class="font-semibold text-cream">não coletamos
+            dados automaticamente</strong>. Não há formulários, cookies de rastreamento,
+            analytics ou ferramentas de publicidade. Os únicos dados que recebemos são aqueles
+            que você escolhe compartilhar ao entrar em contato:
+          </p>
+          <ul class="mt-3 list-disc space-y-1.5 pl-5">
+            <li>Nome, telefone e mensagens enviadas pelo WhatsApp ou e-mail;</li>
+            <li>Informações da sua sessão (datas, locais, referências) durante o orçamento e a contratação.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">3. Uso das informações</h2>
+          <p class="mt-3">Os dados que você envia são usados somente para:</p>
+          <ul class="mt-3 list-disc space-y-1.5 pl-5">
+            <li>Responder orçamentos e dúvidas;</li>
+            <li>Agendar e realizar a sessão contratada;</li>
+            <li>Entregar as fotos e prestar suporte após a entrega.</li>
+          </ul>
+          <p class="mt-3">
+            Nada é usado para marketing, e nenhum dado é vendido ou compartilhado com terceiros,
+            exceto quando necessário para executar o serviço (por exemplo, plataformas de
+            entrega de arquivos) ou por obrigação legal.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">4. Imagens e direito de uso</h2>
+          <p class="mt-3">
+            As fotografias entregues são de uso pessoal do cliente, salvo acordo em contrário.
+            A divulgação de imagens no portfólio do estúdio (site, redes sociais e materiais de
+            divulgação) acontece <strong class="font-semibold text-cream">somente com autorização
+            expressa do cliente</strong>, e pode ser revogada a qualquer momento por mensagem.
+            Caso uma imagem sua apareça neste site sem autorização, avise-nos que a removemos
+            imediatamente.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">5. Seus direitos (LGPD)</h2>
+          <p class="mt-3">Você pode, a qualquer momento, solicitar:</p>
+          <ul class="mt-3 list-disc space-y-1.5 pl-5">
+            <li>Confirmação de quais dados seus tratamos;</li>
+            <li>Correção de dados incompletos ou desatualizados;</li>
+            <li>Exclusão dos dados que não forem mais necessários;</li>
+            <li>Revogação de autorização de uso de imagem;</li>
+            <li>Portabilidade dos dados para outro prestador.</li>
+          </ul>
+          <p class="mt-3">
+            Para exercer qualquer direito, fale conosco pelo e-mail {site.email} ou pelo
+            WhatsApp {site.phoneDisplay}. Respondemos em até 15 dias.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">6. Onde os dados ficam</h2>
+          <p class="mt-3">
+            As conversas acontecem nas plataformas que você já usa (WhatsApp, e-mail,
+            Instagram). Cada plataforma tem a sua própria política de privacidade, e
+            recomendamos a leitura delas. O site em si não armazena nenhum dado seu: ele é
+            servido como arquivos estáticos por um provedor de hospedagem, que pode registrar
+            endereços IP em logs técnicos de segurança, conforme a legislação aplicável.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-2xl font-medium text-cream">7. Alterações desta política</h2>
+          <p class="mt-3">
+            Esta política pode ser atualizada a qualquer momento. A versão vigente estará
+            sempre disponível nesta página, com a data da última atualização no topo.
+          </p>
+        </section>
+      </div>
+
+      <div class="mt-12 rounded-2xl border border-white/10 bg-ink-raise p-8 text-center" data-reveal>
+        <p class="font-display text-xl font-medium text-cream">Ficou com alguma dúvida?</p>
+        <p class="mt-2 text-sm text-muted">
+          Fale direto com a gente, que respondemos rápido.
+        </p>
+        <div class="mt-5 flex justify-center">
+          <WhatsAppButton label="Tirar dúvida" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

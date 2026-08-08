@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/*
+ * As cores da marca vêm do site.ts e chegam aqui via variáveis CSS
+ * definidas no <head> do layout (Base.astro). Trocar a cor do cliente =
+ * trocar 1 valor no site.ts, sem tocar em CSS.
+ */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-ink: #0b0b0c; /* fundo principal (quase preto, levemente quente) */
+  --color-ink-raise: #141416; /* superfícies elevadas (cards, faixas) */
+  --color-cream: #edeae4; /* texto principal (off-white quente) */
+  --color-muted: #aaa69d; /* texto secundário */
+  --color-wa: #0a7d3f;
+  --color-wa-dark: #086633;
+}
+
+/* Fontes self-hosted: Cormorant Garamond (títulos, tom editorial) + Inter (corpo/UI) */
+@theme {
+  --font-display: "Cormorant Garamond Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Âncoras de seção não ficam escondidas atrás do menu fixo */
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+::selection {
+  background: var(--brand);
+  color: #141414;
+}
+
+/* ============================================================
+   Sistema de animações
+   ============================================================ */
+
+/* Reveal ao rolar: o script (Base.astro) adiciona .is-visible.
+   Atraso em cascata vem de --reveal-delay definido no markup. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Ken Burns: zoom lento e sutil no hero */
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.animate-kenburns {
+  animation: kenburns 22s ease-out forwards;
+}
+
+/* Film-strip: marquee contínuo e lento (a faixa tem 2 cópias; -50% = volta ao início) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 90s) linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Indicador de scroll do hero */
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-dot {
+  animation: scroll-dot 2.2s ease-in-out infinite;
+}
+
+/* Entrada do hero ao carregar (fade-up em cascata via animation-delay) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Acessibilidade: desliga todo o movimento para quem prefere menos */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-kenburns,
+  .marquee-track,
+  .animate-scroll-dot,
+  .animate-rise {
+    animation: none !important;
+  }
+}

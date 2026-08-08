@@ -1,0 +1,27 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: "center" | "left";
+}
+
+const { eyebrow, title, description, align = "center" } = Astro.props;
+---
+
+<div
+  data-reveal
+  class={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}
+>
+  {eyebrow && (
+    <p class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-hover">
+      {align === "center" && <span aria-hidden="true" class="h-px w-6 bg-brand/50" />}
+      {eyebrow}
+      {align === "center" && <span aria-hidden="true" class="h-px w-6 bg-brand/50" />}
+    </p>
+  )}
+  <h2 class="mt-4 font-display text-4xl font-medium leading-tight text-cream sm:text-5xl">
+    {title}
+  </h2>
+  {description && <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">{description}</p>}
+</div>

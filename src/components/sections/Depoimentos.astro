@@ -1,0 +1,81 @@
+---
+import { site } from "../../config/site";
+import { formatMonth } from "../../lib/format";
+import Icon from "../ui/Icon.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import Stars from "../ui/Stars.astro";
+
+interface Props {
+  reviews: Array<{
+    id: string;
+    data: {
+      name: string;
+      stars: number;
+      date: Date;
+      googleUrl: string;
+      featured: boolean;
+    };
+    body?: string;
+  }>;
+}
+
+const { reviews } = Astro.props;
+const featured = reviews.filter((r) => r.featured).slice(0, 3);
+const fallback = featured.length ? featured : reviews.slice(0, 3);
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .filter((w) => w.length >= 2)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+---
+
+<section id="depoimentos" class="bg-ink-raise py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading
+      eyebrow="Depoimentos"
+      title="Histórias de quem viveu"
+      description="A nota do Google fala pelos números; estas palavras falam pelo coração."
+    />
+
+    <div class="mt-14 grid gap-6 md:grid-cols-3">
+      {fallback.map((r, i) => (
+        <figure
+          class="flex flex-col rounded-2xl border border-white/5 bg-ink p-8"
+          data-reveal
+          style={`--reveal-delay: ${i * 110}ms`}
+        >
+          <div class="flex items-center justify-between">
+            <Stars rating={r.data.stars} />
+            <Icon name="quote" class="h-6 w-6 text-brand/40" />
+          </div>
+          <blockquote class="mt-5 flex-1 font-display text-lg font-medium italic leading-relaxed text-cream/85">
+            “{r.body?.trim()}”
+          </blockquote>
+          <figcaption class="mt-6 flex items-center gap-3 border-t border-white/10 pt-5">
+            <span
+              aria-hidden="true"
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/15 font-display text-base font-semibold text-brand"
+            >
+              {initials(r.data.name)}
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-cream">{r.data.name}</p>
+              <a
+                href={r.data.googleUrl}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1 text-xs text-muted transition hover:text-brand-hover"
+              >
+                {formatMonth(r.data.date)} · avaliação no Google
+                <Icon name="external" class="h-3 w-3" />
+              </a>
+            </div>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+import { waLink } from "../../lib/whatsapp";
+
+interface Props {
+  label?: string;
+  /** Mensagem pré-preenchida (padrão: site.whatsappMessage) */
+  message?: string;
+  size?: "md" | "lg";
+  /** brand = dourado (padrão), wa = verde WhatsApp, outline = contorno */
+  tone?: "brand" | "wa" | "outline";
+  class?: string;
+}
+
+const {
+  label = "Agendar uma sessão",
+  message,
+  size = "md",
+  tone = "brand",
+  class: className = "",
+} = Astro.props;
+
+const sizes = {
+  md: "px-5 py-2.5 text-sm gap-2",
+  lg: "px-7 py-3.5 text-base gap-2.5",
+};
+
+const tones = {
+  brand:
+    "bg-brand text-[#1a1408] shadow-lg shadow-brand/20 hover:bg-brand-hover focus-visible:outline-brand",
+  wa: "bg-wa text-white shadow-lg shadow-wa/25 hover:bg-wa-dark focus-visible:outline-wa",
+  outline:
+    "border border-cream/25 text-cream hover:border-brand-hover hover:text-brand-hover focus-visible:outline-brand",
+};
+---
+
+<a
+  href={waLink(message)}
+  target="_blank"
+  rel="noopener"
+  class={`inline-flex items-center justify-center rounded-full font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${sizes[size]} ${tones[tone]} ${className}`}
+>
+  <Icon name="whatsapp" class="h-5 w-5 shrink-0" />
+  {label}
+</a>

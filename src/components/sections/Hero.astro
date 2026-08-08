@@ -1,0 +1,94 @@
+---
+import { site } from "../../config/site";
+import { formatRating } from "../../lib/format";
+import Icon from "../ui/Icon.astro";
+import Stars from "../ui/Stars.astro";
+import WhatsAppButton from "../ui/WhatsAppButton.astro";
+// Foto de fundo do hero: troque pela melhor foto do cliente.
+// Se a imagem não carregar, o fundo escuro (--brand-deep) aparece no lugar.
+import heroImage from "../../content/gallery/hero.jpg";
+
+interface Props {
+  avg: number;
+  count: number;
+}
+
+const { avg, count } = Astro.props;
+---
+
+<section
+  id="topo"
+  class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-brand-deep text-cream"
+>
+  <!-- Foto ao fundo: parallax (wrapper) + zoom lento Ken Burns (img) -->
+  <div data-parallax class="pointer-events-none absolute inset-x-0 -top-[30%] h-[160%]">
+    <img
+      src={heroImage.src}
+      alt=""
+      aria-hidden="true"
+      fetchpriority="high"
+      class="h-full w-full animate-kenburns object-cover"
+    />
+  </div>
+
+  <!-- Véus de leitura + vinheta -->
+  <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/45 to-ink" />
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.6)_100%)]"
+  />
+
+  <!-- Brilho dourado decorativo -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+    <div class="absolute -top-32 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-brand/15 blur-3xl" />
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-4xl px-4 py-32 text-center sm:px-6">
+    <p class="animate-rise text-xs font-semibold uppercase tracking-[0.35em] text-brand-hover" style="animation-delay: 120ms">
+      {site.name} · {site.address.city}/{site.address.state}
+    </p>
+    <h1
+      class="animate-rise mx-auto mt-6 max-w-3xl font-display text-5xl font-medium leading-[1.05] sm:text-6xl lg:text-7xl"
+      style="animation-delay: 240ms"
+    >
+      {site.tagline}
+    </h1>
+    <p
+      class="animate-rise mx-auto mt-6 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg"
+      style="animation-delay: 360ms"
+    >
+      {site.description}
+    </p>
+
+    <div
+      class="animate-rise mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
+      style="animation-delay: 480ms"
+    >
+      <WhatsAppButton size="lg" label="Agendar uma sessão" />
+      <a
+        href="/#galeria"
+        class="inline-flex items-center gap-2 rounded-full border border-cream/25 px-7 py-3.5 text-base font-semibold text-cream transition hover:border-brand-hover hover:text-brand-hover"
+      >
+        Explorar a galeria
+        <Icon name="arrowRight" class="h-4 w-4" />
+      </a>
+    </div>
+
+    <div
+      class="animate-rise mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-cream/70"
+      style="animation-delay: 600ms"
+    >
+      <Stars rating={avg} />
+      <span>
+        <strong class="font-semibold text-cream">{formatRating(avg)}</strong> no Google · {count} avaliações
+      </span>
+    </div>
+  </div>
+
+  <!-- Indicador de scroll -->
+  <div aria-hidden="true" class="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
+    <div class="flex h-10 w-6 items-start justify-center rounded-full border border-cream/30 p-1.5">
+      <span class="animate-scroll-dot h-1.5 w-1.5 rounded-full bg-brand" />
+    </div>
+  </div>
+</section>

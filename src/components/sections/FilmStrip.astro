@@ -1,0 +1,32 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+
+// Tira de fotos em movimento lento entre o hero e a galeria.
+// Reutiliza as fotos do portfólio (as 10 primeiras).
+const projects = (await getCollection("gallery")).sort(
+  (a, b) => b.data.year - a.data.year || a.id.localeCompare(b.id),
+);
+const strip = projects.flatMap((p) => p.data.images).slice(0, 10);
+---
+
+<section
+  aria-label="Amostra do portfólio"
+  class="marquee relative overflow-hidden border-y border-white/5 bg-ink py-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+>
+  <div class="marquee-track">
+    {[0, 1].map((copy) => (
+      <div class="flex shrink-0 gap-4 pr-4" aria-hidden={copy === 1}>
+        {strip.map((img) => (
+          <Image
+            src={img}
+            alt=""
+            width={400}
+            class="h-28 w-52 rounded-lg object-cover saturate-[0.85] transition duration-500 pointer-fine:hover:saturate-100 pointer-fine:hover:scale-[1.03]"
+            loading="lazy"
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+</section>

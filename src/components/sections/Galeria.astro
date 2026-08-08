@@ -1,0 +1,82 @@
+---
+import { getCollection } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Icon from "../ui/Icon.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+
+const projects = (await getCollection("gallery")).sort(
+  (a, b) => b.data.year - a.data.year || a.id.localeCompare(b.id),
+);
+
+// Destaque: os 6 ensaios mais recentes, com fotos otimizadas para o lightbox
+const destaque = await Promise.all(
+  projects.slice(0, 6).map(async (p) => {
+    const lightboxSrcs: string[] = [];
+    for (const img of p.data.images) {
+      lightboxSrcs.push((await getImage({ src: img, width: 1400, quality: 82 })).src);
+    }
+    return {
+      id: p.id,
+      title: p.data.title,
+      meta: [p.data.category, p.data.year].filter(Boolean).join(" · "),
+      cover: p.data.images[0],
+      lightboxSrcs,
+    };
+  }),
+);
+---
+
+<section id="galeria" class="bg-ink py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading
+      eyebrow="Portfólio"
+      title="Momentos que ficam"
+      description="Uma seleção de histórias que tive o privilégio de fotografar. Clique em uma imagem para vê-la em tela cheia."
+    />
+
+    <div class="mt-14 columns-2 gap-4 sm:columns-3">
+      {destaque.map((p, i) => (
+        <button
+          type="button"
+          data-gallery
+          data-title={p.title}
+          data-meta={p.meta}
+          data-images={JSON.stringify(p.lightboxSrcs)}
+          class="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          data-reveal
+          style={`--reveal-delay: ${(i % 3) * 110}ms`}
+        >
+          <Image
+            src={p.cover}
+            alt={p.title}
+            class="w-full transition duration-700 pointer-fine:group-hover:scale-[1.06]"
+            loading="lazy"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          />
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition duration-500 pointer-fine:group-hover:opacity-100"
+          />
+          <span
+            class="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition duration-500 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100"
+          >
+            <span class="block font-display text-lg font-medium text-cream">{p.title}</span>
+            <span class="mt-0.5 block text-[11px] uppercase tracking-[0.22em] text-brand-hover">
+              {p.meta}
+            </span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="mt-10 text-center" data-reveal>
+      <a
+        href="/galeria"
+        class="inline-flex items-center gap-2 rounded-full border border-cream/25 px-7 py-3 text-sm font-semibold text-cream transition hover:border-brand-hover hover:text-brand-hover"
+      >
+        Ver galeria completa
+        <Icon name="arrowRight" class="h-4 w-4" />
+      </a>
+    </div>
+  </div>
+</section>

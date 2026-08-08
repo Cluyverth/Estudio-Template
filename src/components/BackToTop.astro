@@ -1,0 +1,23 @@
+---
+import Icon from "./ui/Icon.astro";
+---
+
+<!-- Aparece depois de rolar a página; leva de volta ao topo -->
+<button
+  id="voltar-ao-topo"
+  type="button"
+  aria-label="Voltar ao topo"
+  class="fixed bottom-24 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink-raise/90 text-cream shadow-lg backdrop-blur transition hover:border-brand/50 hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+>
+  <Icon name="arrowUp" class="h-5 w-5" />
+</button>
+
+<script>
+  const btn = document.getElementById("voltar-ao-topo");
+  const toggle = () => {
+    btn.style.display = window.scrollY < 400 ? "none" : "flex";
+  };
+  toggle();
+  window.addEventListener("scroll", toggle, { passive: true });
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+</script>

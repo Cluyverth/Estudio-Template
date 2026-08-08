@@ -1,0 +1,140 @@
+---
+import { getCollection } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Lightbox from "../components/Lightbox.astro";
+
+const projects = (await getCollection("gallery")).sort(
+  (a, b) => b.data.year - a.data.year || a.id.localeCompare(b.id),
+);
+
+const categories = ["casamento", "ensaio", "retrato", "evento"] as const;
+
+const cards = await Promise.all(
+  projects.map(async (p) => {
+    const lightboxSrcs: string[] = [];
+    for (const img of p.data.images) {
+      lightboxSrcs.push((await getImage({ src: img, width: 1400, quality: 82 })).src);
+    }
+    return {
+      id: p.id,
+      title: p.data.title,
+      category: p.data.category,
+      meta: [p.data.category, p.data.location, p.data.year].filter(Boolean).join(" · "),
+      cover: p.data.images[0],
+      lightboxSrcs,
+    };
+  }),
+);
+---
+
+<Base
+  title="Galeria completa"
+  description="Todos os ensaios, casamentos, retratos e eventos já registrados. Clique em uma imagem para vê-la em tela cheia."
+>
+  <section class="bg-ink pt-28 pb-20 sm:pt-32 sm:pb-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <header class="mx-auto max-w-2xl text-center" data-reveal>
+        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-brand-hover">Portfólio</p>
+        <h1 class="mt-4 font-display text-4xl font-medium leading-tight text-cream sm:text-5xl">
+          Galeria completa
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          Cada imagem abaixo é um pedaço de uma história real. Use os filtros para encontrar
+          o tipo de trabalho que você procura.
+        </p>
+      </header>
+
+      <!-- Filtros por categoria -->
+      <div
+        class="mt-10 flex flex-wrap items-center justify-center gap-2.5"
+        role="group"
+        aria-label="Filtrar por categoria"
+        data-reveal
+      >
+        <button
+          type="button"
+          data-filter="todos"
+          class="rounded-full border border-white/10 px-5 py-2 text-sm font-medium text-muted transition hover:border-brand/40 hover:text-cream"
+          aria-pressed="true"
+        >
+          Todos
+        </button>
+        {categories.map((c) => (
+          <button
+            type="button"
+            data-filter={c}
+            class="rounded-full border border-white/10 px-5 py-2 text-sm font-medium capitalize text-muted transition hover:border-brand/40 hover:text-cream"
+            aria-pressed="false"
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <!-- Grade masonry -->
+      <div id="galeria-grade" class="mt-12 columns-2 gap-4 sm:columns-3">
+        {cards.map((p, i) => (
+          <button
+            type="button"
+            data-gallery
+            data-category={p.category}
+            data-title={p.title}
+            data-meta={p.meta}
+            data-images={JSON.stringify(p.lightboxSrcs)}
+            class="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            data-reveal
+            style={`--reveal-delay: ${(i % 3) * 100}ms`}
+          >
+            <Image
+              src={p.cover}
+              alt={p.title}
+              class="w-full transition duration-700 pointer-fine:group-hover:scale-[1.06]"
+              loading="lazy"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            />
+            <span
+              aria-hidden="true"
+              class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition duration-500 pointer-fine:group-hover:opacity-100"
+            />
+            <span
+              class="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition duration-500 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100"
+            >
+              <span class="block font-display text-lg font-medium text-cream">{p.title}</span>
+              <span class="mt-0.5 block text-[11px] uppercase tracking-[0.22em] text-brand-hover">
+                {p.meta}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Lightbox />
+
+  <script>
+    // Filtro por categoria: mostra/esconde os cards da grade.
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const cards = document.querySelectorAll<HTMLElement>('[data-category]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.filter ?? "todos";
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute("aria-pressed", String(active));
+          b.classList.toggle("border-brand", active);
+          b.classList.toggle("bg-brand", active);
+          b.classList.toggle("text-[#1a1408]", active);
+          b.classList.toggle("border-white/10", !active);
+          b.classList.toggle("text-muted", !active);
+        });
+        cards.forEach((card) => {
+          const show = filter === "todos" || card.dataset.category === filter;
+          card.hidden = !show;
+        });
+      });
+    });
+  </script>
+</Base>

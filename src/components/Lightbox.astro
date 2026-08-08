@@ -1,0 +1,189 @@
+---
+/**
+ * Lightbox cinematográfico compartilhado.
+ * Qualquer elemento da página com [data-gallery] (com data-images = JSON de srcs,
+ * data-title e data-meta) abre as fotos aqui. Teclado (←/→/Esc), swipe e fade
+ * entre fotos.
+ */
+---
+
+<dialog
+  id="lightbox"
+  class="m-auto w-[min(100vw-2rem,72rem)] bg-transparent p-0 backdrop:bg-black/90"
+>
+  <div class="relative flex min-h-[80dvh] flex-col items-center justify-center">
+    <img
+      id="lb-img"
+      class="max-h-[74dvh] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+      alt=""
+    />
+
+    <div class="mt-6 flex w-full items-end justify-between gap-4 px-1 sm:px-2">
+      <div>
+        <p id="lb-title" class="font-display text-xl font-medium text-cream"></p>
+        <p id="lb-meta" class="mt-1 text-xs uppercase tracking-[0.2em] text-brand-hover"></p>
+      </div>
+      <p id="lb-count" class="text-xs tabular-nums text-muted"></p>
+    </div>
+
+    <button
+      id="lb-close"
+      type="button"
+      aria-label="Fechar"
+      class="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-cream/80 transition hover:bg-white/10 hover:text-cream"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-6 w-6" aria-hidden="true">
+        <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+      </svg>
+    </button>
+
+    <button
+      id="lb-prev"
+      type="button"
+      aria-label="Foto anterior"
+      class="absolute left-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-cream/70 transition hover:bg-white/10 hover:text-cream"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+
+    <button
+      id="lb-next"
+      type="button"
+      aria-label="Próxima foto"
+      class="absolute right-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-cream/70 transition hover:bg-white/10 hover:text-cream"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  </div>
+</dialog>
+
+<style>
+  dialog[open] {
+    animation: lb-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  dialog[open]::backdrop {
+    animation: lb-fade 0.4s ease;
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes lb-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  #lb-img.fade-in {
+    animation: lb-img-fade 0.35s ease;
+  }
+
+  @keyframes lb-img-fade {
+    from {
+      opacity: 0.25;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open],
+    dialog[open]::backdrop,
+    #lb-img.fade-in {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById("lightbox") as HTMLDialogElement;
+  const imgEl = document.getElementById("lb-img") as HTMLImageElement;
+  const titleEl = document.getElementById("lb-title") as HTMLElement;
+  const metaEl = document.getElementById("lb-meta") as HTMLElement;
+  const countEl = document.getElementById("lb-count") as HTMLElement;
+  const prevBtn = document.getElementById("lb-prev") as HTMLButtonElement;
+  const nextBtn = document.getElementById("lb-next") as HTMLButtonElement;
+  const closeBtn = document.getElementById("lb-close") as HTMLButtonElement;
+
+  const state = { images: [] as string[], index: 0 };
+
+  function render() {
+    imgEl.src = state.images[state.index];
+    const total = state.images.length;
+    countEl.textContent = total > 1 ? `${state.index + 1} / ${total}` : "";
+    imgEl.classList.remove("fade-in");
+    void imgEl.offsetWidth; // reinicia a animação de fade
+    imgEl.classList.add("fade-in");
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.images = JSON.parse(card.dataset.images || "[]");
+      if (!state.images.length) return;
+      state.index = 0;
+      titleEl.textContent = card.dataset.title ?? "";
+      metaEl.textContent = card.dataset.meta ?? "";
+      render();
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+    });
+  });
+
+  function go(dir: number) {
+    state.index = (state.index + dir + state.images.length) % state.images.length;
+    render();
+  }
+
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
+  closeBtn.addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  dialog.addEventListener("close", () => {
+    document.body.style.overflow = "";
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!dialog.open) return;
+    if (e.key === "ArrowLeft") go(-1);
+    if (e.key === "ArrowRight") go(1);
+  });
+
+  // Swipe no mobile
+  let startX = 0;
+  imgEl.addEventListener(
+    "touchstart",
+    (e) => {
+      startX = e.touches[0].clientX;
+    },
+    { passive: true },
+  );
+  imgEl.addEventListener(
+    "touchend",
+    (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+</script>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/sections/Hero.astro";
+import FilmStrip from "../components/sections/FilmStrip.astro";
+import Galeria from "../components/sections/Galeria.astro";
+import Especialidades from "../components/sections/Especialidades.astro";
+import Sobre from "../components/sections/Sobre.astro";
+import Depoimentos from "../components/sections/Depoimentos.astro";
+import Faq from "../components/sections/Faq.astro";
+import Cta from "../components/sections/Cta.astro";
+import Lightbox from "../components/Lightbox.astro";
+
+const reviews = (await getCollection("reviews")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const avg = reviews.reduce((sum, r) => sum + r.data.stars, 0) / reviews.length;
+
+// A ordem das seções abaixo É a ordem do site.
+// Para o próximo cliente: reordene, remova ou acrescente seções aqui.
+---
+
+<Base>
+  <Hero avg={avg} count={reviews.length} />
+  <FilmStrip />
+  <Galeria />
+  <Especialidades />
+  <Sobre />
+  <Depoimentos reviews={reviews} />
+  <Faq />
+  <Cta />
+  <Lightbox />
+</Base>

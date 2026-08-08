@@ -1,0 +1,51 @@
+---
+import { site } from "../../config/site";
+import { Image } from "astro:assets";
+import Icon from "../ui/Icon.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import retrato from "../../content/sobre.jpg";
+---
+
+<section id="sobre" class="bg-ink py-20 sm:py-28">
+  <div class="mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+    <div data-reveal>
+      <SectionHeading align="left" eyebrow="Sobre" title={`Por trás do ${site.name}`} />
+      <div class="mt-6 space-y-4 text-base leading-relaxed text-muted">
+        {site.about.map((p) => <p>{p}</p>)}
+      </div>
+
+      <dl class="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
+        {site.stats.map((s) => (
+          <div>
+            <dd class="font-display text-4xl font-medium text-brand">
+              <span data-counter={s.value}>0</span>
+              {s.suffix}
+            </dd>
+            <dt class="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted">{s.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <figure
+      class="relative mx-auto w-full max-w-md"
+      data-reveal
+      style="--reveal-delay: 140ms"
+    >
+      <div aria-hidden="true" class="absolute -inset-2 rotate-2 rounded-2xl border border-brand/30 sm:-inset-3" />
+      <Image
+        src={retrato}
+        alt={`Retrato de quem assina o ${site.name}`}
+        class="relative aspect-[4/5] w-full rounded-2xl object-cover shadow-2xl"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+
+  <div class="mx-auto mt-16 max-w-3xl px-4 text-center sm:px-6" data-reveal>
+    <Icon name="quote" class="mx-auto h-8 w-8 text-brand/60" />
+    <blockquote class="mt-4 font-display text-2xl font-medium italic leading-snug text-cream/90 sm:text-3xl">
+      “{site.quote}”
+    </blockquote>
+  </div>
+</section>

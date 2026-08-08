@@ -1,0 +1,89 @@
+---
+import { site } from "../config/site";
+import Icon from "./ui/Icon.astro";
+import WhatsAppButton from "./ui/WhatsAppButton.astro";
+
+const year = new Date().getFullYear();
+
+const nav = [
+  { href: "/#galeria", label: "Galeria" },
+  { href: "/galeria", label: "Galeria completa" },
+  { href: "/#especialidades", label: "Especialidades" },
+  { href: "/#sobre", label: "Sobre" },
+  { href: "/#faq", label: "FAQ" },
+];
+---
+
+<footer class="bg-brand-deep text-muted">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
+    <div>
+      <p class="font-display text-2xl font-medium text-cream">{site.name}</p>
+      <p class="mt-3 max-w-xs text-sm leading-relaxed">{site.tagline}</p>
+      {site.instagram && (
+        <a
+          href={site.instagram}
+          target="_blank"
+          rel="noopener"
+          class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-cream/80 transition hover:text-brand-hover"
+        >
+          <Icon name="instagram" class="h-4 w-4" /> @{site.instagram.split("/").pop()}
+        </a>
+      )}
+    </div>
+
+    <nav aria-label="Rodapé">
+      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-cream/50">Navegação</p>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        {nav.map((l) => (
+          <li>
+            <a href={l.href} class="font-medium transition hover:text-brand-hover">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-cream/50">Contato</p>
+      <ul class="mt-4 space-y-3 text-sm">
+        <li class="flex items-center gap-2.5">
+          <Icon name="mapPin" class="h-4 w-4 shrink-0 text-brand" />
+          <span>
+            {site.address.city}/{site.address.state}
+          </span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <Icon name="clock" class="h-4 w-4 shrink-0 text-brand" />
+          <span>{site.hours}</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <Icon name="mail" class="h-4 w-4 shrink-0 text-brand" />
+          <a href={`mailto:${site.email}`} class="transition hover:text-brand-hover">
+            {site.email}
+          </a>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <Icon name="whatsapp" class="h-4 w-4 shrink-0 text-brand" />
+          <span>{site.phoneDisplay}</span>
+        </li>
+      </ul>
+      <div class="mt-6">
+        <WhatsAppButton label="Agendar uma sessão" />
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs sm:flex-row sm:px-6">
+      <p>© {year} {site.name}. Todos os direitos reservados.</p>
+      <div class="flex items-center gap-4">
+        <a href="/privacidade" class="transition hover:text-brand-hover">
+          Política de Privacidade
+        </a>
+        <span aria-hidden="true">·</span>
+        <p>Trabalho feito para ser visto.</p>
+      </div>
+    </div>
+  </div>
+</footer>

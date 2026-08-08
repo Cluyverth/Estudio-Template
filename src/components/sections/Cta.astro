@@ -1,0 +1,37 @@
+---
+import { site } from "../../config/site";
+import Icon from "../ui/Icon.astro";
+import WhatsAppButton from "../ui/WhatsAppButton.astro";
+---
+
+<section class="relative overflow-hidden bg-brand-deep py-24 text-center sm:py-32">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+    <div class="absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-brand/20 blur-3xl" />
+    <div class="absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-brand/10 blur-3xl" />
+  </div>
+
+  <div class="relative mx-auto max-w-3xl px-4 sm:px-6" data-reveal>
+    <h2 class="font-display text-4xl font-medium leading-tight text-cream sm:text-5xl">
+      Vamos criar algo inesquecível?
+    </h2>
+    <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+      A agenda abre com poucas datas por mês para manter a qualidade de cada entrega.
+      Conte a sua história: o resto é comigo.
+    </p>
+    <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+      <WhatsAppButton size="lg" label="Conversar pelo WhatsApp" />
+      {site.instagram && (
+        <a
+          href={site.instagram}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-2 rounded-full border border-cream/25 px-7 py-3.5 text-base font-semibold text-cream transition hover:border-brand-hover hover:text-brand-hover"
+        >
+          <Icon name="instagram" class="h-5 w-5" />
+          {site.instagram.split("/").pop()}
+        </a>
+      )}
+    </div>
+    <p class="mt-6 text-xs uppercase tracking-[0.2em] text-muted">{site.hours}</p>
+  </div>
+</section>
