@@ -151,3 +151,9 @@ uso de imagem.
 ## Licença
 
 [MIT](LICENSE) © 2026 Cluyverth Pereira
+
+## CSP de scripts em produção
+
+Depois de `bun run build`, os scripts de navegação, animações, filtros, lightbox e voltar ao topo são arquivos JavaScript da própria origem. `script-src 'self'` é suficiente para esses arquivos. O HTML contém dados estruturados JSON-LD, que não são executáveis e dispensam hash.
+
+As fontes, imagens e folhas de estilo são locais. O build de demonstração usa os mesmos módulos sob `/projetos/demo/estudio-template/`.

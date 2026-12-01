@@ -9,6 +9,10 @@ export default defineConfig({
   site: site.url,
   integrations: [sitemap()],
   vite: {
+    build: {
+      // Emit Astro's client scripts as files for script-src 'self'.
+      assetsInlineLimit: (filePath) => filePath.endsWith('.js') ? false : undefined,
+    },
     plugins: [tailwindcss()],
   },
 });
